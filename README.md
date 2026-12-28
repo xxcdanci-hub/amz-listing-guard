@@ -80,7 +80,7 @@
 
 ### 方式二：Git Clone
 ```bash
-git clone https://github.com/<your-username>/amz-listing-guard.git
+git clone https://github.com/xxcdanci-hub/amz-listing-guard.git
 ```
 然后按上面第 2–4 步，选择仓库内的 **`extension/`** 目录加载即可。
 
