@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMZ Listing Guard — 亚马逊美日欧5站合规与竞对工作台</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="AMZ Listing Guard" class="brand-icon" width="28" height="28">
+        <div>
+          <h1 class="brand-title">AMZ Listing Guard</h1>
+          <p id="editionSub" class="brand-sub">v1.2.0 · 美日欧5站全解锁版</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="accountBadge" class="account-pill" title="账号与会员中心">自用全解锁</button>
+        <button type="button" id="privacyBadge" class="privacy-pill" aria-expanded="false" aria-controls="privacyPopover">
+          <span class="dot"></span>
+          <span>离线数据</span>
+        </button>
+        <button type="button" id="tabSettings" class="gear-btn" title="词库与设置" aria-label="打开词库与设置" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+    <section id="privacyPopover" class="privacy-popover hidden" aria-label="隐私与安全验证说明">
+      <div class="privacy-popover-head">
+        <strong>如何亲自验证“绝不偷数据、不碰后台”？</strong>
+        <button type="button" id="closePrivacyBtn" class="icon-btn" aria-label="关闭">×</button>
+      </div>
+      <ul class="privacy-list">
+        <li><strong>数据留存透明：</strong>免费版全部本地运算；商业版云端专业分析采用内存即算即焚（0 落盘存库），业务记录仅存本机 <code>chrome.storage.local</code>。</li>
+        <li><strong>最小鉴权联网：</strong>仅 <code>auth-billing-client.js</code> 在登录/订单校验时连接你自己的后端（<code>connect-src</code> 仅放行指定 API 域名）。</li>
+        <li><strong>屏蔽卖家后台：</strong>仅授权公开前台 <code>amazon.com / co.jp / co.uk / de / fr</code>，绝不触碰 <code>sellercentral</code> 或 Cookie。</li>
+      </ul>
+    </section>
+    <section id="updateBanner" class="update-banner hidden" role="status" aria-live="polite">
+      <div class="update-banner-main">
+        <div class="update-banner-head">
+          <strong id="updateBannerTitle">🆕 发现新版本</strong>
+          <button type="button" id="dismissUpdateBtn" class="icon-btn" aria-label="稍后提醒">×</button>
+        </div>
+        <p id="updateBannerNotes" class="update-banner-notes">—</p>
+        <div class="update-banner-foot">
+          <span class="update-banner-tip">切勿点「移除」！解压新包后，全选内部文件粘贴替换原 amz-listing-guard-pro 目录 → 扩展页点「刷新 (↻)」（30 天免登录保留）</span>
+          <div class="update-banner-actions">
+            <button type="button" id="toggleUpdateStepsBtn" class="btn btn-secondary btn-sm">覆盖步骤</button>
+            <button type="button" id="downloadUpdateBtn" class="btn btn-primary btn-sm">一键下载新版</button>
+          </div>
+        </div>
+        <div id="updateGuideSteps" class="update-guide-steps hidden">
+          <ol>
+            <li>双击解压 <code>amz-listing-guard-pro.zip</code>（Mac/Win 防误删机制会自动生成 <code>... 2</code> 文件夹，属正常现象）。</li>
+            <li>打开新文件夹，全选里面所有文件（Mac <code>⌘A</code> / Win <code>Ctrl+A</code>）→ 复制 → 粘贴进原 <code>amz-listing-guard-pro</code> 文件夹 → 弹窗勾选「全部应用」点 <strong>「替换」</strong>。</li>
+            <li>到 <code>chrome://extensions/</code> 点插件右下角 <strong>↻ 刷新</strong>（切勿点「移除」），再刷新亚马逊页面即可；Windows 用户也可直接双击发货包里的 <code>2-一键在线更新（Windows双击即可）.bat</code>。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <div class="market-bar" role="group" aria-label="选择亚马逊站点">
+      <div class="market-pills">
+        <button type="button" id="mktUsBtn" class="mkt-btn active" data-market="us" title="美国站 Amazon.com">🇺🇸 美</button>
+        <button type="button" id="mktJpBtn" class="mkt-btn" data-market="jp" title="日本站 Amazon.co.jp">🇯🇵 日</button>
+        <button type="button" id="mktUkBtn" class="mkt-btn" data-market="uk" title="英国站 Amazon.co.uk">🇬🇧 英</button>
+        <button type="button" id="mktDeBtn" class="mkt-btn" data-market="de" title="德国站 Amazon.de">🇩🇪 德</button>
+        <button type="button" id="mktFrBtn" class="mkt-btn" data-market="fr" title="法国站 Amazon.fr">🇫🇷 法</button>
+      </div>
+      <span id="mktSpecHint" class="mkt-spec-hint">标题≤75 · 亮点≤125 · 后台&lt;250B · FDA/EPA/TRO</span>
+    </div>
+    <nav class="mode-tabs five" role="tablist" aria-label="功能模块">
+      <button type="button" id="tabScan" class="mode-tab active" role="tab" aria-selected="true">扫描</button>
+      <button type="button" id="tabManual" class="mode-tab" role="tab" aria-selected="false">预检</button>
+      <button type="button" id="tabReviews" class="mode-tab" role="tab" aria-selected="false">
+        评论洞察<span id="reviewBadgeCount" class="tab-count hidden">0</span>
+      </button>
+      <button type="button" id="tabInsider" class="mode-tab" role="tab" aria-selected="false">
+        深度体检<span id="insiderBadgeCount" class="tab-count warn hidden">0</span>
+      </button>
+      <button type="button" id="tabCompetitor" class="mode-tab" role="tab" aria-selected="false">
+        竞品<span id="compBadgeCount" class="tab-count hidden">0</span>
+      </button>
+    </nav>
+    <section id="scanPanel" class="card control-card">
+      <p id="scanHintText" class="hint-text">一键本地排查 <strong>景品表示法 / 薬機法 / 简体混字 / 220V</strong> 并计算<strong>真实净价</strong>。</p>
+      <div class="btn-stack">
+        <button type="button" id="scanCurrentBtn" class="btn btn-primary btn-block">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span id="scanBtnText">扫描当前美国站商品页 (Amazon.com)</span>
+        </button>
+        <div class="actions-bar">
+          <button type="button" id="addCompetitorBtn" class="btn btn-secondary">＋ 加入竞品池</button>
+          <button type="button" id="quickCaptureRevBtn" class="btn btn-secondary">＋ 采集本页评论</button>
+        </div>
+      </div>
+      <div class="sample-row">
+        <span class="sample-label">快速体验：</span>
+        <button type="button" id="loadRiskyBtn" class="btn btn-chip">高危翻车样本</button>
+        <button type="button" id="loadCleanBtn" class="btn btn-chip">合规参考样本</button>
+      </div>
+      <div id="statusNotice" class="status-notice hidden" role="status"></div>
+    </section>
+    <section id="manualPanel" class="card control-card hidden">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputAsin">ASIN（可选）</label>
+          <input type="text" id="inputAsin" placeholder="如 B0XXXXXXXX" maxlength="16">
+        </div>
+        <div class="form-group grow">
+          <label>快捷样本</label>
+          <div class="sample-row tight">
+            <button type="button" id="manualRiskyBtn" class="btn btn-chip">高危</button>
+            <button type="button" id="manualCleanBtn" class="btn btn-chip">合规</button>
+            <button type="button" id="clearFormBtn" class="btn btn-chip">清空</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="label-row">
+          <label id="lblTitle" for="inputTitle">商品名 (Title)</label>
+          <span id="liveTitleCount" class="counter">0 / 75</span>
+        </div>
+        <textarea id="inputTitle" rows="2" placeholder="粘贴日语商品标题..."></textarea>
+      </div>
+      <div class="form-group">
+        <div class="label-row">
+          <label id="lblHighlights" for="inputHighlights">商品ハイライト (Item Highlights，可选)</label>
+          <span id="liveHighlightsCount" class="counter">0 / 125</span>
+        </div>
+        <textarea id="inputHighlights" rows="2" placeholder="粘贴商品亮点摘要..."></textarea>
+      </div>
+      <div class="form-group">
+        <label id="lblBullets" for="inputBullets">箇条書き (Bullets，每行一条)</label>
+        <textarea id="inputBullets" rows="5" placeholder="每行粘贴一条五点描述..."></textarea>
+      </div>
+      <div class="form-group">
+        <label id="lblDescription" for="inputDescription">商品説明 (Description，可选)</label>
+        <textarea id="inputDescription" rows="3" placeholder="支持检测违禁 HTML 标签（仅允许 &lt;br&gt;）..."></textarea>
+      </div>
+      <div class="form-group">
+        <div class="label-row">
+          <label id="lblSearchTerms" for="inputSearchTerms">検索キーワード (Backend Search Terms，可选)</label>
+          <span id="liveBytesCount" class="counter">0 / 500 Bytes</span>
+        </div>
+        <textarea id="inputSearchTerms" rows="2" placeholder="半角空格分隔，严格小于 500 UTF-8 字节..."></textarea>
+      </div>
+      <button type="button" id="runManualBtn" class="btn btn-primary btn-block">设为待测品并执行本地体检</button>
+    </section>
+    <section id="reviewPanel" class="panel-stack hidden">
+      <div class="card control-card">
+        <div class="section-head">
+          <h3 class="section-title">人工翻页评论采集池（去重累加）</h3>
+          <span id="reviewPoolMeta" class="muted-small">0 条评论</span>
+        </div>
+        <p class="hint-text">在 <code>/product-reviews/ASIN</code> 人工翻页逐页点采集（<strong>0 自动爬虫</strong>），自动去重累加。</p>
+        <button type="button" id="captureReviewsBtn" class="btn btn-primary btn-block">＋ 采集本页评论（自动去重累加）</button>
+        <div class="sample-row">
+          <button type="button" id="loadSampleReviewsBtn" class="btn btn-chip">载入 16 条演示评论</button>
+          <button type="button" id="translateReviewsBtn" class="btn btn-chip">🌐 AI 全文精译中文</button>
+          <button type="button" id="clearReviewPoolBtn" class="btn btn-chip">清空评论池</button>
+        </div>
+        <div class="form-group">
+          <label for="manualReviewInput">补充粘贴评论（支持 <code>[1★]</code> / <code>[5★]</code> 前缀，每行一条）</label>
+          <textarea id="manualReviewInput" rows="2" placeholder="例如：[1★] 1ヶ月で充電できなくなりました..."></textarea>
+          <button type="button" id="addManualReviewsBtn" class="btn btn-secondary btn-sm">追加至评论池并分析</button>
+        </div>
+        <div id="revNotice" class="status-notice info hidden" role="status"></div>
+        <div class="actions-bar three">
+          <button type="button" id="exportRevXlsxBtn" class="btn btn-primary">📊 导出 Excel</button>
+          <button type="button" id="copyRevMdBtn" class="btn btn-secondary">复制洞察 MD</button>
+          <button type="button" id="copyRevPromptBtn" class="btn btn-secondary">AI 研发指令</button>
+        </div>
+        <button type="button" id="exportRevCsvBtn" class="btn btn-chip btn-block">下载精简 CSV（含中文归因列）</button>
+      </div>
+      <div id="revOverviewCard" class="card control-card hidden">
+        <div class="section-head">
+          <h3 class="section-title">样本总览与星级分布</h3>
+          <span id="revAvgLabel" class="rev-avg-pill">均分 0.0</span>
+        </div>
+        <div class="rev-kpi-row">
+          <div class="rev-kpi"><strong id="kpiTotal">0</strong><span>总样本</span></div>
+          <div class="rev-kpi pos"><strong id="kpiPos">0</strong><span>好评 4-5★</span></div>
+          <div class="rev-kpi neu"><strong id="kpiNeu">0</strong><span>中评 3★</span></div>
+          <div class="rev-kpi neg"><strong id="kpiNeg">0</strong><span>差评 1-2★</span></div>
+        </div>
+        <div id="starBarsWrap" class="star-bars"></div>
+        <div id="revMetaFoot" class="muted-small">—</div>
+      </div>
+      <div id="revPraiseCard" class="card control-card hidden">
+        <div class="section-head">
+          <h3 class="section-title">好评爽点累计（改良品必保基线）</h3>
+          <span id="praiseCountMeta" class="muted-small">0 维</span>
+        </div>
+        <div id="praiseClustersList" class="cluster-list"></div>
+      </div>
+      <div id="revPainCard" class="card control-card hidden">
+        <div class="section-head">
+          <h3 class="section-title">差评痛点累计（1〜3★ 按赞加权）</h3>
+          <span id="painCountMeta" class="muted-small">0 维</span>
+        </div>
+        <div id="painClustersList" class="cluster-list"></div>
+      </div>
+      <div id="revVariantCard" class="card control-card hidden">
+        <div class="section-head">
+          <h3 class="section-title">变体好差评矩阵</h3>
+          <span class="muted-small">差评率 ≥35% 标红</span>
+        </div>
+        <div id="variantMatrixWrap" class="variant-table-wrap"></div>
+      </div>
+      <div id="revWishlistCard" class="card control-card hidden">
+        <div class="section-head">
+          <h3 class="section-title">买家原声愿望句（Wishlist 金矿）</h3>
+          <span id="wishlistMeta" class="muted-small">0 条</span>
+        </div>
+        <ul id="wishlistList" class="wish-list"></ul>
+      </div>
+      <div id="revIdeasCard" class="card control-card hidden">
+        <h3 class="section-title">🔧 改良品立项建议（P0 / P1）</h3>
+        <div id="improvementIdeasList" class="idea-list"></div>
+        <div class="sub-section">
+          <h3 class="section-title new-prod-head">🚀 新品衍生方向推测</h3>
+          <div id="newProductIdeasList" class="idea-list"></div>
+        </div>
+      </div>
+    </section>
+    <section id="insiderPanel" class="panel-stack hidden">
+      <div id="aiDeepCard" class="card control-card ai-deep-card">
+        <div class="section-head">
+          <h3 class="section-title">🧠 AI 资深运营总监深度诊断</h3>
+          <span id="aiDeepChannelBadge" class="edition-pill">官方 DeepSeek</span>
+        </div>
+        <p class="hint-text">联动 <strong>本品 + 竞品净价 + 真实差评</strong>，深挖正则查不到的隐性合规语义、CTR/CVR 短板、<strong>零占位符成品五点改写 / Rufus Q&amp;A</strong> 与主副图分镜。</p>
+        <div class="actions-bar">
+          <button type="button" id="runAiDeepBtn" class="btn btn-primary">🧠 启动 AI 深度诊断</button>
+          <button type="button" id="copyAiDeepMdBtn" class="btn btn-secondary hidden">复制诊断报告</button>
+        </div>
+        <div id="aiDeepNotice" class="status-notice info hidden" role="status"></div>
+        <div id="aiDeepResultBox" class="ai-result-box hidden"></div>
+      </div>
+      <div class="card control-card">
+        <div class="section-head">
+          <h3 id="regGateTitle" class="section-title">① 海关 & 平台强制资质安检门</h3>
+        <span id="regGateMeta" class="muted-small">0 项触发</span>
+        </div>
+        <p id="regGateHint" class="hint-text">自动识别 <strong>技適 / PSE / 食品衛生法 / 乳幼児玩具 / 薬機法 / PSC</strong> 强制资质红线。</p>
+        <div id="regGatesList" class="gate-list"></div>
+      </div>
+      <div class="card control-card">
+        <div class="section-head">
+          <h3 class="section-title">② Rufus AI 导购硬事实密度体检</h3>
+          <span id="rufusScoreBadge" class="rufus-badge">—</span>
+        </div>
+        <div id="rufusChecklist" class="rufus-grid"></div>
+        <div class="sub-section">
+          <div class="label-row">
+            <span class="preview-lbl">自动生成的 3 条 Rufus Q&A 模板（<code>&lt;br&gt;</code> 合规格式）</span>
+            <button type="button" id="copyRufusQaBtn" class="copy-mini-btn">复制 Q&A</button>
+          </div>
+          <div id="rufusQaPreview" class="code-box">—</div>
+        </div>
+      </div>
+      <button type="button" id="jumpReviewsBtn" class="insider-callout calm">
+        <span>💬 想深度分析多页评论、提取好评/差评累计与新品衍生痛点？点击进入「评论洞察」→</span>
+      </button>
+      <div class="card control-card">
+        <div class="section-head">
+          <h3 class="section-title">③ 作图视觉沟通思路单（含 OCR 避雷）</h3>
+          <button type="button" id="copyImageBriefBtn" class="btn btn-primary btn-sm">复制思路单 (MD)</button>
+        </div>
+        <p class="hint-text">视觉风格由设计师把控，这里帮运营梳理<strong>必讲卖点、差评消疑点、OCR 禁词</strong>与沟通清单；搭配「竞品」Tab 的高清图墙给设计师对齐效率最高。</p>
+        <pre id="imageBriefPreview" class="brief-box">先扫描或载入商品样本，自动生成可与设计师对齐的视觉沟通思路单。</pre>
+      </div>
+    </section>
+    <section id="competitorPanel" class="panel-stack hidden">
+      <div class="card control-card">
+        <div class="section-head">
+          <h3 class="section-title">本地竞品池 & 真实净到手价对标</h3>
+          <span id="compPoolMeta" class="muted-small">0 个竞品</span>
+        </div>
+        <p id="compNetHint" class="hint-text">本地计算 <strong>真实净价 = 标价 − Coupon − ポイント</strong>，支持一键导出全景 Excel 与高清图墙。</p>
+        <div class="sample-row">
+          <button type="button" id="loadCompSamplesBtn" class="btn btn-chip">载入 2 个车灯竞品样本</button>
+          <button type="button" id="clearCompPoolBtn" class="btn btn-chip">清空竞品池</button>
+        </div>
+        <div id="compKpiStrip" class="comp-kpi-strip hidden">
+          <div class="comp-kpi"><strong id="compKpiCount">0</strong><span>对标竞品</span></div>
+          <div class="comp-kpi price"><strong id="compKpiAvgPrice">—</strong><span>均净价</span></div>
+          <div class="comp-kpi"><strong id="compKpiAvgRating">—</strong><span>均星级</span></div>
+          <div class="comp-kpi imgs"><strong id="compKpiImgs">0</strong><span>高清图</span></div>
+        </div>
+        <ul id="compPoolList" class="comp-pool-list"></ul>
+        <div class="actions-grid-2x2">
+          <button type="button" id="exportCompXlsxBtn" class="btn btn-primary">📊 全景竞对 Excel</button>
+          <button type="button" id="exportCompWallBtn" class="btn btn-accent">🖼 图墙 &amp; 视频拆解 HTML</button>
+          <button type="button" id="exportCompCsvBtn" class="btn btn-secondary">导出净价表 (CSV)</button>
+          <button type="button" id="copyCompMdBtn" class="btn btn-secondary">复制对标表 (MD)</button>
+        </div>
+      </div>
+      <div id="compCrossValCard" class="card control-card hidden">
+        <div class="section-head">
+          <h3 class="section-title">三重交叉验证结论（防自嗨）</h3>
+          <span id="cvStatusMeta" class="edition-pill">已验证</span>
+        </div>
+        <div class="cv-section">
+          <div class="cv-subhead">① 文案自吹 × 差评打脸（抢单突破口）</div>
+          <div id="cvContradictionsList" class="cv-list"></div>
+        </div>
+        <div class="cv-section">
+          <div class="cv-subhead">② 多竞品共识矩阵</div>
+          <div id="cvConsensusBox" class="cv-consensus-grid"></div>
+        </div>
+        <div class="cv-section">
+          <div class="cv-subhead">③ 规格表 × 文案 × 评论合规交叉核验</div>
+          <div id="cvComplianceList" class="cv-list"></div>
+        </div>
+      </div>
+      <div id="compGapCard" class="card control-card">
+        <div class="section-head">
+          <h3 class="section-title">漏埋高频词 (Gap Terms)</h3>
+          <span id="gapSummaryLabel" class="muted-small">点击词条切换是否纳入后台词</span>
+        </div>
+        <div id="gapTermsWrap" class="chip-cloud"></div>
+        <div class="sub-section">
+          <div class="preview-lbl">共同已覆盖词根 (Shared)</div>
+          <div id="sharedTermsWrap" class="chip-cloud compact"></div>
+        </div>
+      </div>
+      <div class="card control-card">
+        <div class="section-head">
+          <h3 id="stBuilderTitle" class="section-title">490 字节后台 Search Terms 智能组装</h3>
+          <span id="builtBytesLabel" class="counter">0 / 500 B</span>
+        </div>
+        <div id="builderStats" class="builder-stats"></div>
+        <textarea id="builtSearchTerms" rows="3" placeholder="点击一键重组生成去重、无高危词的后台检索词..."></textarea>
+        <div class="actions-bar three">
+          <button type="button" id="rebuildStBtn" class="btn btn-primary">一键重组 490B</button>
+          <button type="button" id="copyBuiltStBtn" class="btn btn-secondary">复制后台词</button>
+          <button type="button" id="applyBuiltStBtn" class="btn btn-secondary">填入预检栏</button>
+        </div>
+      </div>
+    </section>
+    <section id="settingsPanel" class="panel-stack hidden">
+      <div class="card edition-card">
+        <div class="section-head">
+          <h3 id="editionTitle" class="section-title">当前模式：自用全解锁版</h3>
+          <span id="editionPill" class="edition-pill">v1.0.0</span>
+        </div>
+        <p id="editionDesc" class="hint-text">全部功能已开放，业务数据留在本机处理。</p>
+        <button type="button" id="checkUpdateBtn" class="btn btn-secondary btn-sm">检查插件更新</button>
+      </div>
+      <div id="byokSettingsCard" class="card control-card">
+        <div class="section-head">
+          <h3 class="section-title">🔑 自定义 AI 接口（Pro 自带 Key）</h3>
+          <span class="edition-pill">内存透传</span>
+        </div>
+        <p class="hint-text">🔒 密钥<strong>仅存本机</strong>，请求经 HTTPS 在服务端<strong>内存即算即焚（0 落盘、0 日志）</strong>；Pro 会员启用后可突破官方每日诊断与精译限额。</p>
+        <label class="toggle-row">
+          <input type="checkbox" id="byokEnabledToggle">
+          <span>启用自带 API Key（优先走个人通道）</span>
+        </label>
+        <div class="form-row">
+          <div class="form-group grow">
+            <label for="byokProviderSelect">AI 服务商（官方白名单）</label>
+            <select id="byokProviderSelect">
+              <option value="deepseek">DeepSeek（推荐 · 极低成本）</option>
+              <option value="openai">OpenAI (GPT-4o-mini)</option>
+              <option value="siliconflow">硅基流动 (SiliconFlow)</option>
+              <option value="dashscope">阿里云通义千问 (DashScope)</option>
+              <option value="moonshot">Kimi (Moonshot)</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="byokModelInput">模型名称（默认已配好，可自定义）</label>
+          <input type="text" id="byokModelInput" placeholder="deepseek-chat">
+        </div>
+        <div class="form-group">
+          <label for="byokKeyInput">API Key</label>
+          <input type="password" id="byokKeyInput" placeholder="sk-..." autocomplete="off">
+        </div>
+        <div class="actions-bar">
+          <button type="button" id="saveByokBtn" class="btn btn-primary">保存配置</button>
+          <button type="button" id="clearByokBtn" class="btn btn-secondary">清空密钥</button>
+        </div>
+        <div id="byokNotice" class="status-notice info hidden" role="status"></div>
+      </div>
+      <div class="card control-card">
+        <div class="section-head">
+          <h3 class="section-title">自定义专属违禁词库</h3>
+          <span id="customRulesCount" class="muted-small">0 条</span>
+        </div>
+        <div class="form-row">
+          <div class="form-group grow">
+            <label for="crKeyword">关键词</label>
+            <input type="text" id="crKeyword" placeholder="如：独自開発 / 競合ブランド名">
+          </div>
+          <div class="form-group narrow">
+            <label for="crSeverity">风险级别</label>
+            <select id="crSeverity">
+              <option value="high">高危红灯</option>
+              <option value="medium" selected>预警黄灯</option>
+              <option value="low">语感提示</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="crReason">风险说明（可选）</label>
+          <input type="text" id="crReason" placeholder="如：内部法务禁用 / 容易触发品牌投诉">
+        </div>
+        <div class="form-group">
+          <label for="crReplacement">安全替换建议（可选）</label>
+          <input type="text" id="crReplacement" placeholder="如：改用客观参数描述">
+        </div>
+        <button type="button" id="addCustomRuleBtn" class="btn btn-primary btn-block">添加自定义违禁词</button>
+        <ul id="customRulesList" class="rule-list"></ul>
+      </div>
+      <div class="card control-card">
+        <div class="section-head">
+          <h3 class="section-title">白名单豁免词</h3>
+          <span id="whitelistCount" class="muted-small">0 个</span>
+        </div>
+        <p id="wlHintText" class="hint-text">例如确认已持证的 <code>PSE認証済み</code>、<code>抗菌</code>，加入后本地检测自动豁免。</p>
+        <div class="form-row">
+          <input type="text" id="wlInput" class="grow" placeholder="输入需豁免的准确命中词...">
+          <button type="button" id="addWhitelistBtn" class="btn btn-secondary">添加</button>
+        </div>
+        <div id="whitelistWrap" class="chip-cloud"></div>
+      </div>
+      <div id="commercialSettingsCard" class="card control-card">
+        <h3 class="section-title">商业化与后端服务配置</h3>
+        <div class="form-group">
+          <label for="apiBaseInput">鉴权与收款后端地址（本地测试默认 <code>http://127.0.0.1:8787</code>）</label>
+          <input type="text" id="apiBaseInput" placeholder="http://127.0.0.1:8787">
+        </div>
+        <button type="button" id="saveApiBaseBtn" class="btn btn-secondary btn-sm">保存后端地址</button>
+        <label class="toggle-row">
+          <input type="checkbox" id="toggleCommercialPreview">
+          <span>启用商业售卖模式预览（开启未付费 Pro 拦截，测试注册/扫码解锁）</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="toggleServiceHook">
+          <span>显示底部服务对接名片（对外推广 / 录屏演示时开启）</span>
+        </label>
+      </div>
+      <div class="card control-card">
+        <h3 class="section-title">离线规则备份</h3>
+        <div class="actions-bar">
+          <button type="button" id="exportRulesBtn" class="btn btn-secondary">导出规则 JSON</button>
+          <button type="button" id="importRulesBtn" class="btn btn-secondary">导入规则 JSON</button>
+          <input type="file" id="importRulesFile" accept="application/json,.json" class="hidden">
+        </div>
+      </div>
+    </section>
+    <section id="accountPanel" class="panel-stack hidden">
+      <div id="authLoginCard" class="card control-card">
+        <div class="section-head">
+          <h3 class="section-title">邮箱验证码登录 / 自动注册</h3>
+          <span class="edition-pill">免手机号</span>
+        </div>
+        <p class="hint-text">免手机号注册，登录仅校验会员权限，<strong>业务数据始终留在本机。</strong></p>
+        <div class="form-group">
+          <label for="authEmailInput">邮箱地址</label>
+          <input type="text" id="authEmailInput" placeholder="you@example.com">
+        </div>
+        <div class="form-row">
+          <div class="form-group grow">
+            <label for="authOtpInput">6 位数字验证码</label>
+            <input type="text" id="authOtpInput" placeholder="输入 6 位验证码" maxlength="6">
+          </div>
+          <button type="button" id="sendOtpBtn" class="btn btn-secondary">发送验证码</button>
+        </div>
+        <div id="authNotice" class="status-notice info hidden" role="status"></div>
+        <button type="button" id="verifyOtpBtn" class="btn btn-primary btn-block">验证并登录 / 注册</button>
+      </div>
+      <div id="authProfileCard" class="card control-card hidden">
+        <div class="section-head">
+          <div>
+            <h3 id="profileEmail" class="section-title">—</h3>
+            <p id="profileMeta" class="hint-text">—</p>
+          </div>
+          <span id="profilePlanBadge" class="badge badge-low">Free</span>
+        </div>
+        <div class="actions-bar">
+          <button type="button" id="refreshMeBtn" class="btn btn-secondary">刷新会员状态</button>
+          <button type="button" id="logoutBtn" class="btn btn-secondary">退出登录</button>
+        </div>
+      </div>
+      <div id="billingUpgradeCard" class="card control-card">
+        <div class="section-head">
+          <h3 class="section-title">扫码开通 Pro 专业版</h3>
+          <span id="payProviderTag" class="edition-pill">微信扫码</span>
+        </div>
+        <div class="plan-grid">
+          <button type="button" class="plan-card" data-plan="pro_month">
+            <strong>月卡</strong>
+            <span class="plan-price">¥49</span>
+            <small>30 天</small>
+          </button>
+          <button type="button" class="plan-card active" data-plan="pro_quarter">
+            <strong>季卡 · 推荐</strong>
+            <span class="plan-price">¥119</span>
+            <small>90 天</small>
+          </button>
+          <button type="button" class="plan-card" data-plan="pro_year">
+            <span class="plan-badge-top">推荐</span>
+            <strong>年卡 · 约¥1/天</strong>
+            <span class="plan-price">¥370</span>
+            <small>365 天 · 推荐长期</small>
+          </button>
+        </div>
+        <div class="channel-row single">
+          <button type="button" class="ch-btn active" data-channel="wechat">微信支付（经营收款码）</button>
+        </div>
+        <div class="sla-strip">
+          <span>💬 付款后自动/人工快速开通；如有疑问加微信 <code id="checkoutContactCode">Shokouji525</code></span>
+          <button type="button" id="copyWechatCheckoutBtn" class="copy-mini-btn">复制微信</button>
+        </div>
+        <label class="toggle-row terms-check">
+          <input type="checkbox" id="acceptTermsCheckbox">
+          <span>我已阅读并同意《服务条款与免责声明》（周期订阅不含买断；停服按剩余天数退款或发单机版）</span>
+        </label>
+        <details class="terms-details">
+          <summary>查看《服务条款与免责声明》全文</summary>
+          <ul class="terms-list">
+            <li>1. 本工具仅作亚马逊美日欧5站（Amazon.com / co.jp / co.uk / de / fr）合规辅助筛查与评论归因参考，不构成正式法律意见，不对平台下架/封店或销量承担赔偿责任。</li>
+            <li>2. 会员仅限单设备同时在线，严禁自动化脚本批量探测或共享倒卖账号。</li>
+            <li>3. 云端分析采用内存即算即焚，不落盘留存您的商品与评论原文。</li>
+            <li>4. 仅售月/季/年周期订阅，不含终身买断；若因业务调整或政策变化停止服务，提前 15～30 天公告并按剩余天数原路退还费用，或提供同等有效期的本地离线单机版。</li>
+          </ul>
+        </details>
+        <div id="orderNotice" class="status-notice hidden" role="status"></div>
+        <button type="button" id="createOrderBtn" class="btn btn-primary btn-block">生成收款二维码</button>
+        <div id="qrCheckoutBox" class="qr-box hidden">
+          <img id="qrCodeImg" class="qr-img" alt="扫码支付二维码">
+          <div id="qrOrderMeta" class="muted-small">—</div>
+          <div id="qrPollStatus" class="qr-status">等待扫码付款（每 2 秒自动检测）...</div>
+          <div class="actions-bar">
+            <button type="button" id="notifyPaidBtn" class="btn btn-primary btn-sm hidden">✅ 我已付款，通知站长核实</button>
+            <button type="button" id="openPayPageBtn" class="btn btn-secondary btn-sm hidden">打开收银页</button>
+            <button type="button" id="mockPayNowBtn" class="btn btn-primary btn-sm hidden">⚡ 沙盒模拟付款</button>
+          </div>
+        </div>
+      </div>
+      <div class="card control-card">
+        <h3 class="section-title">兑换码解锁（闲鱼 / 小红书 / 微信发卡）</h3>
+        <div class="form-row">
+          <input type="text" id="redeemCodeInput" class="grow" placeholder="JPLG-XXXX-XXXX-XXXX">
+          <button type="button" id="redeemBtn" class="btn btn-secondary">兑换</button>
+        </div>
+        <div id="redeemNotice" class="status-notice info hidden" role="status"></div>
+      </div>
+    </section>
+    <section id="paywallCard" class="card paywall-card hidden">
+      <div class="paywall-icon">🔒</div>
+      <h3 id="paywallTitle" class="section-title">此功能属于 Pro 专业版</h3>
+      <p id="paywallDesc" class="hint-text">免费版已永久开放「扫描 / 预检 / 简体混字猎杀 / PDF 导出」。登录邮箱并扫码开通 Pro 或输入兑换码，即可秒解锁全部进阶工作台。</p>
+      <ul class="paywall-perks">
+        <li>✅ <strong>18 字段全景竞对 + 高清主图/A+ 图墙</strong>（发老板/美工直用）</li>
+        <li>✅ <strong>三重交叉验证</strong>：文案自吹 × 差评打脸 × 规格表合规核验</li>
+        <li>✅ <strong>4-Sheet 中日/中英双语归因 Excel</strong>（含改款 P0/P1 与新品方向）</li>
+        <li>✅ <strong>月卡 ¥49 / 季卡 ¥119 / 年卡 ¥370</strong>（每天约 ¥1，单品少踩一次雷回本）</li>
+      </ul>
+      <div class="paywall-actions">
+        <button type="button" id="paywallUpgradeBtn" class="btn btn-primary btn-block">扫码充值直接解锁 Pro</button>
+        <button type="button" id="paywallContactBtn" class="btn btn-wechat btn-block">复制微信 Shokouji525（咨询 / 领兑换码）</button>
+      </div>
+    </section>
+    <main id="resultsSection" class="results hidden">
+      <section id="netPriceStrip" class="card net-price-strip hidden">
+        <div class="np-left">
+          <span id="npLbl" class="np-lbl">日本站真实净到手价</span>
+          <span id="npFormula" class="np-formula">—</span>
+        </div>
+        <div id="npValue" class="np-value">¥0</div>
+      </section>
+      <button type="button" id="mktMismatchBanner" class="insider-callout hidden">
+        <span id="mktMismatchText">检测到文案主体为日语，点击一键切换至日本站重检 →</span>
+      </button>
+      <section id="riskBanner" class="card risk-banner risk-safe">
+        <div class="risk-head">
+          <div>
+            <span id="riskTag" class="risk-tag">待检测</span>
+            <h2 id="riskTitle" class="risk-title">未检测到高危词</h2>
+            <p id="riskSubtitle" class="risk-subtitle">—</p>
+          </div>
+          <div class="scores-pair">
+            <div class="score-box">
+              <div id="complianceScoreVal" class="score-val">100</div>
+              <div class="score-lbl">合规安全分</div>
+            </div>
+            <div class="score-box">
+              <div id="nativeScoreVal" class="score-val">100</div>
+              <div class="score-lbl">本土语感分</div>
+            </div>
+          </div>
+        </div>
+        <div class="summary-chips">
+          <span id="chipHigh" class="s-chip s-high">高危 0</span>
+          <span id="chipMedium" class="s-chip s-medium">预警 0</span>
+          <span id="chipLow" class="s-chip s-low">语感/提示 0</span>
+          <span id="chipHygiene" class="s-chip s-hygiene hidden">混字/电压 0</span>
+          <span id="chipWhitelist" class="s-chip s-wl hidden">白名单豁免 0</span>
+        </div>
+      </section>
+      <button type="button" id="jumpInsiderBtn" class="insider-callout hidden">
+        <span id="jumpInsiderText">检测到日本强制资质提醒，点击查看「深度体检」→</span>
+      </button>
+      <section class="card metrics-card">
+        <h3 class="section-title">格式与字节硬指标</h3>
+        <div class="metric-grid">
+          <div class="metric-item">
+            <div class="metric-lbl">标题长度</div>
+            <div id="metricTitle" class="metric-val">0 / 75</div>
+            <div class="bar-track"><div id="barTitle" class="bar-fill"></div></div>
+            <div id="metricTitleNote" class="metric-sub">部分类目≤75字 · 仅计主标题</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-lbl">商品亮点（标题下方）</div>
+            <div id="metricHighlights" class="metric-val">0 / 125</div>
+            <div class="bar-track"><div id="barHighlights" class="bar-fill"></div></div>
+            <div id="metricHighlightsNote" class="metric-sub">标题下方灰字摘要 · 独立计字</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-lbl">后台搜索词</div>
+            <div id="metricBytes" class="metric-val">0 / 500 B</div>
+            <div class="bar-track"><div id="barBytes" class="bar-fill"></div></div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-lbl">标题/五点 Emoji</div>
+            <div id="metricEmoji" class="metric-val">0 个</div>
+            <div id="metricBullets" class="metric-sub">五点：0 条</div>
+          </div>
+        </div>
+      </section>
+      <section id="scriptCard" class="card script-card">
+        <div class="section-head">
+          <h3 class="section-title">日语四类文字分布（标题 + 五点）</h3>
+          <span id="scriptHint" class="script-hint">—</span>
+        </div>
+        <div class="stacked-bar" aria-label="四类文字占比条">
+          <div id="segKanji" class="seg seg-kanji" title="漢字"></div>
+          <div id="segHira" class="seg seg-hira" title="ひらがな"></div>
+          <div id="segKata" class="seg seg-kata" title="カタカナ"></div>
+          <div id="segAlnum" class="seg seg-alnum" title="英数字"></div>
+        </div>
+        <div class="script-legend">
+          <span><i class="lg-dot seg-kanji"></i>漢字 <strong id="pctKanji">0%</strong></span>
+          <span><i class="lg-dot seg-hira"></i>ひらがな <strong id="pctHira">0%</strong></span>
+          <span><i class="lg-dot seg-kata"></i>カタカナ <strong id="pctKata">0%</strong></span>
+          <span><i class="lg-dot seg-alnum"></i>英数字 <strong id="pctAlnum">0%</strong></span>
+        </div>
+      </section>
+      <section class="card preview-card">
+        <h3 class="section-title">风险高亮透视</h3>
+        <div class="preview-block">
+          <div id="previewTitleLbl" class="preview-lbl">商品名 (Title)</div>
+          <div id="previewTitle" class="preview-text">—</div>
+        </div>
+        <div id="previewHighlightsBlock" class="preview-block hidden">
+          <div id="previewHighlightsLbl" class="preview-lbl">商品亮点（标题下方摘要 · 独立计字）</div>
+          <div id="previewHighlights" class="preview-text preview-highlights-text">—</div>
+        </div>
+        <div class="preview-block">
+          <div id="previewBulletsLbl" class="preview-lbl">箇条書き (Bullets)</div>
+          <ul id="previewBullets" class="preview-bullets"></ul>
+        </div>
+      </section>
+      <section class="card findings-card">
+        <div class="section-head">
+          <h3 class="section-title">检出明细与安全替换词</h3>
+          <span id="findingsCountLabel" class="muted-small">0 项</span>
+        </div>
+        <div class="filter-bar" role="group" aria-label="筛选问题级别">
+          <button type="button" class="filter-btn active" data-filter="all">全部</button>
+          <button type="button" class="filter-btn" data-filter="high">高危红灯</button>
+          <button type="button" class="filter-btn" data-filter="hygiene">混字/电压</button>
+          <button type="button" class="filter-btn" data-filter="medium">预警黄灯</button>
+          <button type="button" class="filter-btn" data-filter="format_trans">格式语感</button>
+        </div>
+        <div id="findingsList" class="findings-list"></div>
+      </section>
+      <section class="actions-bar three">
+        <button type="button" id="copyReportBtn" class="btn btn-primary">复制体检报告 (MD)</button>
+        <button type="button" id="copyPromptBtn" class="btn btn-secondary">复制 AI 重构指令</button>
+        <button type="button" id="printReportBtn" class="btn btn-secondary">导出 PDF</button>
+      </section>
+      <footer id="hookCard" class="hook-card hidden">
+        <div class="hook-badge">合规安检 · 进阶选项</div>
+        <p class="hook-text">需要<strong>【合规排雷 + 东京母语终审 + 副图卖点策划】</strong>深度重构？先复制上方体检报告，预约一对一精修。</p>
+        <div class="hook-contact">
+          <span>对接联系：<code id="hookContactValue">Shokouji525</code></span>
+          <button type="button" id="copyHookWechatBtn" class="copy-mini-btn hook-copy-btn">复制微信</button>
+          <span class="hook-note">（咨询 / 领体验码）</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="src/config/feature-flags.js"></script>
+  <script src="src/rules/jp-compliance-rules.js"></script>
+  <script src="src/rules/us-compliance-rules.js"></script>
+  <script src="src/rules/eu-compliance-rules.js"></script>
+  <script src="src/engine/jp-hygiene.js"></script>
+  <script src="src/engine/us-hygiene.js"></script>
+  <script src="src/engine/eu-hygiene.js"></script>
+  <script src="src/engine/jp-insider.js"></script>
+  <script src="src/engine/us-insider.js"></script>
+  <script src="src/engine/eu-insider.js"></script>
+  <script src="src/engine/xlsx-builder.js"></script>
+  <script src="src/engine/jp-cn-translator.js"></script>
+  <script src="src/engine/review-analyzer.js"></script>
+  <script src="src/engine/analyzer.js"></script>
+  <script src="src/engine/storage.js"></script>
+  <script src="src/engine/auth-billing-client.js"></script>
+  <script src="src/engine/competitor-pool.js"></script>
+  <script src="src/content/extractor.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
