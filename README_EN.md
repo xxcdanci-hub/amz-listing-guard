@@ -78,7 +78,7 @@ Inspect [`extension/manifest.json`](./extension/manifest.json) directly:
 
 ## 💎 Pro Edition Pricing & Trial
 
-- Free 1-product full Pro workflow trial for new accounts.
+- 24-hour full Pro workflow free trial on new account signup.
 - Monthly: ¥49 · Quarterly: ¥119 · Yearly: ¥370 (~¥1/day).
 - Contact WeChat: **`Shokouji525`**
 
